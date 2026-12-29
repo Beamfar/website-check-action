@@ -27,7 +27,7 @@ A site that is fine is looked at once, and the step takes a few seconds. When so
 | Name | The job fails when |
 | --- | --- |
 | `down` | the site does not answer, or answers with an error |
-| `certificate` | browsers refuse the SSL certificate, or it ends within a week |
+| `certificate` | browsers refuse the SSL certificate, or it ends within a week (one issued for less than six weeks: within a sixth of its life) |
 | `noindex` | the page asks search engines to leave it out (in the page or in the `X-Robots-Tag` header) |
 | `robots` | `robots.txt` blocks the page for Google |
 | `redirects` | the address leads around in a circle, or to a place that is not a public website |
