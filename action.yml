@@ -1,0 +1,65 @@
+name: "Website Check After Deploy"
+author: "Beamfar"
+description: "Is your site up after a deploy? Uptime, SSL certificate, noindex, robots.txt, DNS and redirects. No account, no key."
+branding:
+  icon: "check-circle"
+  color: "blue"
+
+inputs:
+  url:
+    description: "The public page to check, such as https://example.com/."
+    required: true
+  fail-on:
+    description: "What fails the job: one or more of down, certificate, noindex, robots, redirects, dns, domain, with commas between them. Or never."
+    required: false
+    default: "down, certificate, noindex, robots"
+  attempts:
+    description: "How many times to look before the job fails, 1 to 5. A site that is fine is looked at once."
+    required: false
+    default: "3"
+  pause:
+    description: "Seconds between two looks, 0 to 300."
+    required: false
+    default: "20"
+  wait:
+    description: "Seconds before the first look, 0 to 600."
+    required: false
+    default: "0"
+  require-answer:
+    description: "Set to 'true' to fail the job when the site could not be checked, for example because of a limit."
+    required: false
+    default: "false"
+  api-url:
+    description: "Address of the check. Leave it as it is."
+    required: false
+    default: "https://api.beamfar.com/check/v1"
+
+outputs:
+  status:
+    description: "ok, warn, fail, or unavailable when the site could not be checked."
+    value: ${{ steps.check.outputs.status }}
+  headline:
+    description: "The result in one sentence."
+    value: ${{ steps.check.outputs.headline }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Check the website
+      id: check
+      shell: bash
+      env:
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_ATTEMPTS: ${{ inputs.attempts }}
+        INPUT_PAUSE: ${{ inputs.pause }}
+        INPUT_WAIT: ${{ inputs.wait }}
+        INPUT_REQUIRE_ANSWER: ${{ inputs.require-answer }}
+        INPUT_API_URL: ${{ inputs.api-url }}
+      run: |
+        if command -v python3 >/dev/null 2>&1; then
+          PY=python3
+        else
+          PY=python
+        fi
+        "$PY" -I "${GITHUB_ACTION_PATH}/check_website.py"
